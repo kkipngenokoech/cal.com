@@ -20,23 +20,29 @@ const DatePicker = ({ minDate, disabled, date, onDatesChange, className, label }
     onDatesChange?.(newDate ?? new Date());
   }
   const fromDate = minDate ?? new Date();
+  
+  const isDateDisabled = (checkDate: Date) => {
+    if (minDate && checkDate < minDate) {
+      return true;
+    }
+    return disabled;
+  };
+  
   const calender = (
     <Calendar
       initialFocus
       fromDate={minDate === null ? undefined : fromDate}
-      // toDate={maxDate}
       mode="single"
       defaultMonth={date}
       selected={date}
       onDayClick={(day) => handleDayClick(day)}
       numberOfMonths={1}
-      disabled={disabled}
+      disabled={isDateDisabled}
     />
   );
 
   return (
     <div className={classNames("grid gap-2", className)}>
-      {/* modal prop required for iOS compatibility when nested inside Dialog modals */}
       <Popover.Root modal>
         <Popover.Trigger asChild>
           <Button

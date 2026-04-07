@@ -17,6 +17,24 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: CalendarProps) {
+  const formatters = {
+    formatWeekdayName: (date: Date) => {
+      const dayName = dayjs(date).format("dddd");
+      return dayName;
+    },
+    formatDay: (date: Date) => {
+      const day = dayjs(date).format("D");
+      const fullDate = dayjs(date).format("MMMM D, YYYY");
+      const isDisabled = props.disabled && typeof props.disabled === "function" ? props.disabled(date) : false;
+      const availabilityText = isDisabled ? ", unavailable" : "";
+      
+      return {
+        day,
+        ariaLabel: `${fullDate}${availabilityText}`
+      };
+    }
+  };
+
   return (
     <DayPicker
       fromDate={fromDate}
@@ -63,6 +81,26 @@ function Calendar({
         ),
         IconLeft: () => <ChevronLeftIcon className="h-4 w-4 stroke-2" />,
         IconRight: () => <ChevronRightIcon className="h-4 w-4 stroke-2" />,
+        WeekdayName: ({ weekday }) => {
+          const fullDayName = formatters.formatWeekdayName(weekday);
+          return (
+            <div aria-label={fullDayName}>
+              {dayjs(weekday).format("dd")}
+            </div>
+          );
+        },
+        Day: ({ date, ...dayProps }) => {
+          const { day, ariaLabel } = formatters.formatDay(date);
+          return (
+            <button
+              {...dayProps}
+              aria-label={ariaLabel}
+              className={dayProps.className}
+            >
+              {day}
+            </button>
+          );
+        },
       }}
       {...props}
     />
